@@ -47,7 +47,6 @@ function detalheDaApi(familia: FamiliaDaApi, mes: ResumoDoMesDaApi): FamiliaDeta
 // ---------------------------------------------------------------------------
 
 // Dados de exemplo enquanto o endpoint de famílias não está pronto.
-// Quando a API existir, só a função buscarFamilias muda; a tela continua igual.
 // A situação de cada família é calculada pelas entregas de exemplo (veja situacaoExemplo).
 const FAMILIAS_EXEMPLO: FamiliaResumo[] = [
   { id: 1, codigo: "0148", nomeResponsavel: "Rosângela Aparecida da Silva", telefone: "(32) 99812-4410", turma: "Turma 1", totalMembros: 4, situacao: "pendente" },
@@ -57,9 +56,9 @@ const FAMILIAS_EXEMPLO: FamiliaResumo[] = [
   { id: 5, codigo: "0089", nomeResponsavel: "Yelitza Carolina Pérez", telefone: "(32) 98871-3302", turma: "Venezuelanas", totalMembros: 6, situacao: "pendente" },
 ];
 
-// Tira acentos e deixa em minúsculas, para "jose" encontrar "José".
+// Tira acentos, espaços repetidos e deixa em minúsculas, para "jose" encontrar "José".
 function normalizar(texto: string) {
-  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 // Data de hoje no formato AAAA-MM-DD, no fuso do aparelho.
@@ -86,30 +85,44 @@ function situacaoExemplo(familia: FamiliaResumo): FamiliaResumo {
   return { ...familia, situacao, dataUltimaEntrega: undefined };
 }
 
-export async function buscarFamilias(termo: string): Promise<FamiliaResumo[]> {
-  // Com busca vazia, a API devolve todas as famílias ativas.
+// Todas as famílias ativas, já com a situação do mês.
+// A tela de busca carrega a lista uma vez e filtra no aparelho (veja filtrarFamilias).
+export async function listarFamilias(): Promise<FamiliaResumo[]> {
   if (!usarDadosDeExemplo) {
-    const [familias, mes] = await Promise.all([
-      getJson<FamiliaDaApi[]>(`/family?term=${encodeURIComponent(termo.trim())}`),
-      buscarResumoDoMesDaApi(),
-    ]);
+    // Com term vazio, a API devolve todas as famílias ativas.
+    const [familias, mes] = await Promise.all([getJson<FamiliaDaApi[]>("/family?term="), buscarResumoDoMesDaApi()]);
     return familias.map((familia) => resumoDaApi(familia, mes));
   }
 
   // Atraso falso, só para conseguirmos ver o estado de carregamento na tela.
   await new Promise((resolver) => setTimeout(resolver, 400));
+  return FAMILIAS_EXEMPLO.map(situacaoExemplo);
+}
 
-  const familias = FAMILIAS_EXEMPLO.map(situacaoExemplo);
+// Busca por nome (sem ligar para acento, maiúscula ou ordem das palavras),
+// código ("12", "00012" e "F00012" acham a F00012) ou telefone (4 números ou mais).
+export function filtrarFamilias(familias: FamiliaResumo[], termo: string): FamiliaResumo[] {
   const texto = normalizar(termo);
   if (!texto) return familias; // campo vazio: todas as famílias
-  const digitos = termo.replace(/\D/g, "");
+  const palavras = texto.split(" ");
+  const digitos = texto.replace(/\D/g, "");
+  const soNumeros = /^\d+$/.test(texto.replace(/[\s().-]/g, ""));
 
-  return familias.filter(
-    (familia) =>
-      normalizar(familia.nomeResponsavel).includes(texto) ||
-      familia.codigo.includes(texto) ||
-      (digitos.length >= 4 && (familia.telefone ?? "").replace(/\D/g, "").includes(digitos)),
-  );
+  return familias.filter((familia) => {
+    const nome = normalizar(familia.nomeResponsavel);
+    if (palavras.every((palavra) => nome.includes(palavra))) return true;
+
+    // Código: com letra ("f0001") vale pedaço do código; só números ("12") vale o número inteiro.
+    const codigo = normalizar(familia.codigo);
+    if (!soNumeros && digitos && codigo.includes(texto.replace(/\s/g, ""))) return true;
+    if (soNumeros && Number(digitos) === Number(codigo.replace(/\D/g, ""))) return true;
+
+    return soNumeros && digitos.length >= 4 && (familia.telefone ?? "").replace(/\D/g, "").includes(digitos);
+  });
+}
+
+export async function buscarFamilias(termo: string): Promise<FamiliaResumo[]> {
+  return filtrarFamilias(await listarFamilias(), termo);
 }
 
 // Detalhes de exemplo de cada família, pelo id.

@@ -1,4 +1,5 @@
 // Conferências de formulário feitas antes de mandar para a API.
+import { digitosDoTelefone } from "./mascaras";
 
 export function apenasDigitos(texto: string) {
   return texto.replace(/\D/g, "");
@@ -21,10 +22,18 @@ export function cepValido(cep: string) {
   return apenasDigitos(cep).length === 8;
 }
 
-// Telefone com DDD: 10 ou 11 dígitos.
+// Telefone com DDD: 10 ou 11 dígitos (o 0 e o 55 da frente não contam).
 export function telefoneValido(telefone: string) {
-  const numeros = apenasDigitos(telefone);
+  const numeros = digitosDoTelefone(telefone);
   return numeros.length >= 10 && numeros.length <= 11;
+}
+
+// Mensagem do problema no telefone, ou "" se está certo.
+export function problemaNoTelefone(telefone: string) {
+  if (telefoneValido(telefone)) return "";
+  const tamanho = digitosDoTelefone(telefone).length;
+  if (tamanho === 8 || tamanho === 9) return "Faltou o DDD no telefone. Coloque o 32 (ou o DDD da pessoa) antes do número.";
+  return "O telefone está incompleto. Digite o DDD e o número.";
 }
 
 // Nome e sobrenome, como a API exige.

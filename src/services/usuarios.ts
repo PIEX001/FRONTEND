@@ -1,4 +1,5 @@
 import { ErroApi, postJson, usarDadosDeExemplo } from "./api";
+import { digitosDoTelefone } from "../utils/mascaras";
 import { apenasDigitos } from "../utils/validacao";
 
 // Funções que a administradora pode dar a um funcionário ou voluntário (cargo na API, ETypeDesignation).
@@ -63,7 +64,7 @@ export async function cadastrarUsuario(novo: NovoUsuario): Promise<void> {
     name: novo.nome.trim(),
     birthDate: novo.dataNascimento,
     document: apenasDigitos(novo.cpf),
-    phone: apenasDigitos(novo.telefone),
+    phone: digitosDoTelefone(novo.telefone),
     asssigned: novo.cargo,
     email: novo.email.trim().toLowerCase(),
     password: novo.senhaInicial,

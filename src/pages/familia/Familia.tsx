@@ -11,7 +11,8 @@ import { listarTurmas } from "../../services/turmaService";
 import type { DadosPessoais, Endereco, FamiliaDetalhe } from "../../types/familia";
 import { conferirDadosPessoais, DADOS_PESSOAIS_VAZIOS } from "../../utils/dadosPessoais";
 import { MENSAGENS } from "../../utils/mensagens";
-import { cepValido, separarNome, telefoneValido } from "../../utils/validacao";
+import { formatarCep, formatarTelefone } from "../../utils/mascaras";
+import { cepValido, problemaNoTelefone, separarNome } from "../../utils/validacao";
 
 // A maioria das famílias atendidas é de Juiz de Fora.
 const ENDERECO_VAZIO: Endereco = { cep: "", rua: "", numero: "", bairro: "", complemento: "", cidade: "Juiz de Fora", uf: "MG" };
@@ -40,7 +41,7 @@ export function Familia() {
       return MENSAGENS.familia.campoVazio;
     }
     if (!separarNome(nomeResponsavel)) return "Digite o nome e o sobrenome do responsável.";
-    if (telefone.trim() && !telefoneValido(telefone)) return "O telefone precisa ter DDD e número, como (32) 99999-0000.";
+    if (telefone.trim() && problemaNoTelefone(telefone)) return problemaNoTelefone(telefone);
     if (!cepValido(endereco.cep)) return "O CEP precisa ter 8 números.";
     if (!/^\d+$/.test(endereco.numero.trim()) || Number(endereco.numero) === 0) {
       return "O número da casa precisa ser só números. Sem número? Escreva no complemento.";
@@ -138,7 +139,7 @@ export function Familia() {
                   type="tel"
                   inputMode="tel"
                   value={telefone}
-                  onChange={(e) => setTelefone(e.target.value)}
+                  onChange={(e) => setTelefone(formatarTelefone(e.target.value))}
                   placeholder="(32) 99999-0000"
                 />
               </div>
@@ -172,7 +173,7 @@ export function Familia() {
                   id="cep"
                   inputMode="numeric"
                   value={endereco.cep}
-                  onChange={(e) => mudarEndereco({ cep: e.target.value })}
+                  onChange={(e) => mudarEndereco({ cep: formatarCep(e.target.value) })}
                   placeholder="36000-000"
                 />
               </div>

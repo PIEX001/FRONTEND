@@ -4,7 +4,7 @@ import { enderecoEmTexto } from "../types/familia";
 import { adicionarFamiliaExemplo } from "./familiaService";
 import { enderecoParaApi, pessoaParaApi } from "./pessoaApi";
 import { idDaTurma } from "./turmaService";
-import { apenasDigitos } from "../utils/validacao";
+import { digitosDoTelefone } from "../utils/mascaras";
 
 type FamiliaCriadaDaApi = { id: number; code: string; name: string; membersCount: number; deliveryClassName: string | null };
 
@@ -17,7 +17,7 @@ export async function cadastrarFamilia(nova: NovaFamilia): Promise<FamiliaDetalh
     const resposta = await postJson<string>("/family/", {
       name: nova.nomeResponsavel.trim(),
       amount: nova.quantidadeMembros,
-      phone: nova.telefone ? apenasDigitos(nova.telefone) : null,
+      phone: nova.telefone ? digitosDoTelefone(nova.telefone) : null,
       address: endereco,
       deliveryClassId: (await idDaTurma(nova.turma)) ?? null,
       members: [pessoaParaApi(nova.nomeResponsavel, "Responsável", true, nova.responsavel, endereco)],

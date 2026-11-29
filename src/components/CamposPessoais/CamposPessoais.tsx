@@ -1,4 +1,5 @@
 import { ESTADOS_CIVIS, type DadosPessoais } from "../../types/familia";
+import { formatarCpf } from "../../utils/mascaras";
 
 type CamposPessoaisProps = {
   prefixo: string; // deixa os ids dos campos únicos na página
@@ -20,7 +21,7 @@ export function CamposPessoais({ prefixo, dados, aoMudar }: CamposPessoaisProps)
             id={`${prefixo}-cpf`}
             inputMode="numeric"
             value={dados.cpf}
-            onChange={(e) => mudar({ cpf: e.target.value })}
+            onChange={(e) => mudar({ cpf: formatarCpf(e.target.value) })}
             placeholder="000.000.000-00"
             autoComplete="off"
           />

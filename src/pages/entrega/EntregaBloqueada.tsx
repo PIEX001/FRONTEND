@@ -4,6 +4,7 @@ import { Cartao } from "../../components/base/Cartao";
 import type { EntregaRegistrada } from "../../types/entrega";
 import type { FamiliaDetalhe } from "../../types/familia";
 import { dataCurta, dataHoraCurta, mesAtualPorExtenso } from "./formatos";
+import { formatarTelefone } from "../../utils/mascaras";
 
 type EntregaBloqueadaProps = {
   familia: FamiliaDetalhe;
@@ -50,7 +51,7 @@ export function EntregaBloqueada({ familia, entregas }: EntregaBloqueadaProps) {
           {familia.telefone && (
             <>
               <dt>Telefone</dt>
-              <dd>{familia.telefone}</dd>
+              <dd>{formatarTelefone(familia.telefone)}</dd>
             </>
           )}
         </dl>

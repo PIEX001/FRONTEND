@@ -5,7 +5,8 @@ import { Aviso } from "../../components/base/Aviso";
 import { Cabecalho } from "../../components/base/Cabecalho";
 import { ErroApi } from "../../services/api";
 import { cadastrarUsuario, FUNCOES, gerarNovaSenha, gerarSenhaInicial, type SenhaNova } from "../../services/usuarios";
-import { cpfValido, separarNome, telefoneValido } from "../../utils/validacao";
+import { formatarCpf, formatarTelefone } from "../../utils/mascaras";
+import { cpfValido, problemaNoTelefone, separarNome } from "../../utils/validacao";
 
 type Criado = { nome: string; email: string; senha: string };
 
@@ -40,7 +41,7 @@ export function Usuarios() {
     if (!separarNome(nome)) return "Digite o nome e o sobrenome.";
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return "O e-mail não está correto.";
     if (!cpfValido(cpf)) return "O CPF não está correto. Confira os números.";
-    if (!telefoneValido(telefone)) return "O telefone precisa ter DDD e número, como (32) 99999-0000.";
+    if (problemaNoTelefone(telefone)) return problemaNoTelefone(telefone);
     if (!temDezoitoAnos(dataNascimento)) return "A pessoa precisa ter 18 anos ou mais.";
     return "";
   }
@@ -146,7 +147,7 @@ export function Usuarios() {
             <div className="campos-dupla">
               <div>
                 <label htmlFor="usuario-cpf" className="campo-seguinte">CPF *</label>
-                <input id="usuario-cpf" inputMode="numeric" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="000.000.000-00" />
+                <input id="usuario-cpf" inputMode="numeric" value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} placeholder="000.000.000-00" />
               </div>
               <div>
                 <label htmlFor="usuario-telefone" className="campo-seguinte">Telefone *</label>
@@ -155,7 +156,7 @@ export function Usuarios() {
                   type="tel"
                   inputMode="tel"
                   value={telefone}
-                  onChange={(e) => setTelefone(e.target.value)}
+                  onChange={(e) => setTelefone(formatarTelefone(e.target.value))}
                   placeholder="(32) 99999-0000"
                 />
               </div>

@@ -1,4 +1,5 @@
 import type { DadosPessoais, Endereco } from "../types/familia";
+import { digitosDoTelefone } from "../utils/mascaras";
 import { apenasDigitos, separarNome } from "../utils/validacao";
 
 // Conversões para o formato de pessoa e endereço da API .NET
@@ -53,7 +54,7 @@ export function pessoaParaApi(
     job: null,
     nationality: dados.nacionalidade.trim() || "Brasileira",
     address: endereco,
-    phone: dados.telefone ? apenasDigitos(dados.telefone) : null,
+    phone: dados.telefone ? digitosDoTelefone(dados.telefone) : null,
     relationship: parentesco.trim(),
     canWithdraw: autorizadoRetirar,
     id: null,

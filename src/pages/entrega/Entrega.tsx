@@ -15,6 +15,7 @@ import type { FamiliaDetalhe } from "../../types/familia";
 import { EntregaBloqueada } from "./EntregaBloqueada";
 import { EntregaConfirmada } from "./EntregaConfirmada";
 import { dataCurta, ehDesteMes, mesAtualPorExtenso } from "./formatos";
+import { formatarTelefone } from "../../utils/mascaras";
 
 // "2027-03-01" vira "março de 2027".
 function mesPorExtenso(data: string) {
@@ -186,7 +187,7 @@ export function Entrega() {
                     {familia.telefone && (
                       <>
                         <dt>Telefone</dt>
-                        <dd>{familia.telefone}</dd>
+                        <dd>{formatarTelefone(familia.telefone)}</dd>
                       </>
                     )}
                     {familia.dataReavaliacao && (
